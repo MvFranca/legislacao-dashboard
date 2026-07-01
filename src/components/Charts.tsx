@@ -43,7 +43,11 @@ export function PartyBarChart({ data, title }: PartyChartProps) {
               background: '#1e293b',
               border: '1px solid rgba(255,255,255,0.1)',
               borderRadius: 8,
+              color: '#f1f5f9',
             }}
+            labelStyle={{ color: '#94a3b8' }}
+            itemStyle={{ color: '#f1f5f9' }}
+            cursor={{ fill: 'rgba(255, 255, 255, 0.06)' }}
           />
           <Bar dataKey="value" radius={[0, 4, 4, 0]}>
             {sorted.map((_, index) => (
@@ -84,7 +88,10 @@ export function PartyPieChart({ data, title }: PartyChartProps) {
               background: '#1e293b',
               border: '1px solid rgba(255,255,255,0.1)',
               borderRadius: 8,
+              color: '#f1f5f9',
             }}
+            labelStyle={{ color: '#94a3b8' }}
+            itemStyle={{ color: '#f1f5f9' }}
           />
         </PieChart>
       </ResponsiveContainer>
