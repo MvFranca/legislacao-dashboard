@@ -1,35 +1,57 @@
-import { getVotacoes } from '../services/camaraApi';
-import { useApi } from '../hooks/useApi';
-import { LoadingState, ErrorState } from '../components/LoadingState';
+import { useMemo } from 'react'
+import { getResumoVotacoesAnuais } from '../services/senadoApi'
+import { useApi } from '../hooks/useApi'
+import { TimeSeriesAreaChart } from '../components/Charts'
+import { LoadingState, ErrorState } from '../components/LoadingState'
+
+const ANOS = [2019, 2020, 2021, 2022, 2023, 2024]
 
 export function VotacoesPage() {
-  const { data, loading, error, refetch } = useApi(() => getVotacoes(20));
+  const { data, loading, error, refetch } = useApi(() => getResumoVotacoesAnuais(ANOS))
 
-  if (loading) return <LoadingState message="Carregando votações..." />;
-  if (error) return <ErrorState message={error} onRetry={refetch} />;
+  const chartData = useMemo(() => {
+    if (!data) return []
+    return data.map((d) => ({
+      ano: d.ano,
+      total: d.total,
+      aprovadas: d.aprovadas,
+      rejeitadas: d.rejeitadas,
+    }))
+  }, [data])
+
+  if (loading) return <LoadingState message="Carregando votações nominais..." />
+  if (error) return <ErrorState message={error} onRetry={refetch} />
 
   return (
     <div className="page">
       <header className="page-header">
-        <h2>Votações</h2>
-        <p>Últimas votações registradas na Câmara dos Deputados</p>
+        <h2>Votações Nominais</h2>
+        <p>Volume de votações no Senado por ano e taxa de aprovação</p>
       </header>
 
-      <div className="votacoes-list">
-        {data?.map((v) => (
-          <article key={v.id} className="votacao-card">
-            <div className="votacao-header">
-              <time>{new Date(v.dataHoraRegistro || v.data).toLocaleString('pt-BR')}</time>
-              {v.aprovacao !== null && (
-                <span className={`resultado ${v.aprovacao === 1 ? 'aprovado' : 'rejeitado'}`}>
-                  {v.aprovacao === 1 ? 'Aprovado' : 'Rejeitado'}
-                </span>
-              )}
-            </div>
-            <p className="votacao-desc">{v.descricao || 'Sem descrição'}</p>
-          </article>
-        ))}
-      </div>
+      <TimeSeriesAreaChart
+        data={chartData}
+        title="Votações aprovadas vs rejeitadas por ano"
+      />
+
+      {data && (
+        <div className="stats-grid" style={{ marginTop: '1.5rem' }}>
+          {data.map((d) => {
+            const taxa = d.total > 0 ? ((d.aprovadas / d.total) * 100).toFixed(1) : '0'
+            return (
+              <div key={d.ano} className="stat-card accent-blue">
+                <span className="stat-title">{d.ano}</span>
+                <span className="stat-value">{d.total}</span>
+                <span className="stat-subtitle">{taxa}% aprovação</span>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      <p className="disclaimer">
+        Dados de votações nominais em plenário do Senado Federal via API de Dados Abertos.
+      </p>
     </div>
-  );
+  )
 }

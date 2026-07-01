@@ -615,6 +615,83 @@ a:hover {
   transform: scale(0.98);
 }
 
+/* Analysis grid */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.analysis-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.analysis-link:hover {
+  background: var(--bg-hover);
+  border-color: rgba(0, 156, 59, 0.4);
+  color: var(--text-primary);
+}
+
+.analysis-icon {
+  font-size: 1.5rem;
+}
+
+.analysis-author {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.disclaimer,
+.ethical-notice p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-top: 1rem;
+}
+
+.ethical-notice {
+  border-left: 3px solid var(--accent-yellow);
+}
+
+/* UF choropleth grid */
+.uf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 0.35rem;
+}
+
+.uf-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.25rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 52px;
+}
+
+.uf-sigla {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.uf-valor {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .sidebar {

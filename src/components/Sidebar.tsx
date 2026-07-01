@@ -1,13 +1,17 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router-dom'
 
 const links = [
   { to: '/', label: 'Visão Geral', icon: '📊' },
-  { to: '/deputados', label: 'Deputados', icon: '🏛️' },
+  { to: '/transferencias/estados', label: 'Recursos por UF', icon: '🗺️' },
+  { to: '/transferencias/municipios', label: 'Recursos por Município', icon: '🏘️' },
+  { to: '/viagens', label: 'Diárias e Passagens', icon: '✈️' },
+  { to: '/emendas', label: 'Emendas', icon: '💰' },
+  { to: '/pessoal', label: 'Despesas por Poder', icon: '👥' },
   { to: '/senadores', label: 'Senadores', icon: '⚖️' },
   { to: '/proposicoes', label: 'Proposições', icon: '📜' },
-  { to: '/materias', label: 'Matérias', icon: '📋' },
+  { to: '/temas-regionais', label: 'Temas Regionais', icon: '🌾' },
   { to: '/votacoes', label: 'Votações', icon: '🗳️' },
-];
+]
 
 export function Sidebar() {
   return (
@@ -16,8 +20,8 @@ export function Sidebar() {
         <div className="logo">
           <span className="logo-icon">🇧🇷</span>
           <div>
-            <h1>Legislação</h1>
-            <p>Dashboard Nacional</p>
+            <h1>Observatório</h1>
+            <p>Gestão Pública</p>
           </div>
         </div>
       </div>
@@ -38,8 +42,12 @@ export function Sidebar() {
 
       <div className="sidebar-footer">
         <p>Fontes:</p>
-        <a href="https://dadosabertos.camara.leg.br/swagger/api.html" target="_blank" rel="noreferrer">
-          API Câmara
+        <a
+          href="https://api.portaldatransparencia.gov.br/swagger-ui/index.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Portal da Transparência
         </a>
         <a
           href="https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html"
@@ -50,5 +58,5 @@ export function Sidebar() {
         </a>
       </div>
     </aside>
-  );
+  )
 }

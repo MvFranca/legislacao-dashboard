@@ -1,62 +1,67 @@
-import { useMemo, useState } from 'react';
-import { getSenadores } from '../services/senadoApi';
-import { useApi } from '../hooks/useApi';
-import { LoadingState, ErrorState } from '../components/LoadingState';
+import { useMemo, useState } from 'react'
+import { getSenadores, countSenadoresByPartido } from '../services/senadoApi'
+import { useApi } from '../hooks/useApi'
+import { LoadingState, ErrorState } from '../components/LoadingState'
 
 export function SenadoresPage() {
-  const { data, loading, error, refetch } = useApi(getSenadores);
-  const [search, setSearch] = useState('');
-  const [filterPartido, setFilterPartido] = useState('');
-  const [filterUf, setFilterUf] = useState('');
+  const { data, loading, error, refetch } = useApi(getSenadores)
+  const [search, setSearch] = useState('')
+  const [partidoFilter, setPartidoFilter] = useState('')
+  const [ufFilter, setUfFilter] = useState('')
 
-  const partidos = useMemo(
-    () => [...new Set(data?.map((s) => s.siglaPartido) ?? [])].sort(),
-    [data]
-  );
+  const partidos = useMemo(() => {
+    if (!data) return []
+    return [...new Set(data.map((s) => s.siglaPartido))].sort()
+  }, [data])
 
-  const ufs = useMemo(
-    () => [...new Set(data?.map((s) => s.uf) ?? [])].sort(),
-    [data]
-  );
+  const ufs = useMemo(() => {
+    if (!data) return []
+    return [...new Set(data.map((s) => s.uf))].sort()
+  }, [data])
 
   const filtered = useMemo(() => {
-    if (!data) return [];
+    if (!data) return []
     return data.filter((s) => {
       const matchSearch =
+        !search ||
         s.nome.toLowerCase().includes(search.toLowerCase()) ||
-        s.nomeCompleto.toLowerCase().includes(search.toLowerCase());
-      const matchPartido = !filterPartido || s.siglaPartido === filterPartido;
-      const matchUf = !filterUf || s.uf === filterUf;
-      return matchSearch && matchPartido && matchUf;
-    });
-  }, [data, search, filterPartido, filterUf]);
+        s.nomeCompleto.toLowerCase().includes(search.toLowerCase())
+      const matchPartido = !partidoFilter || s.siglaPartido === partidoFilter
+      const matchUf = !ufFilter || s.uf === ufFilter
+      return matchSearch && matchPartido && matchUf
+    })
+  }, [data, search, partidoFilter, ufFilter])
 
-  if (loading) return <LoadingState message="Carregando senadores..." />;
-  if (error) return <ErrorState message={error} onRetry={refetch} />;
+  const partidoCounts = useMemo(
+    () => (data ? countSenadoresByPartido(data) : {}),
+    [data]
+  )
+
+  if (loading) return <LoadingState message="Carregando senadores..." />
+  if (error) return <ErrorState message={error} onRetry={refetch} />
 
   return (
     <div className="page">
       <header className="page-header">
         <h2>Senadores</h2>
-        <p>{filtered.length} de {data?.length} senadores em exercício — API Senado Federal</p>
+        <p>{data?.length ?? 0} senadores em exercício — {Object.keys(partidoCounts).length} partidos</p>
       </header>
 
       <div className="filters">
         <input
-          type="search"
+          className="search-input"
           placeholder="Buscar por nome..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="search-input"
         />
-        <select value={filterPartido} onChange={(e) => setFilterPartido(e.target.value)}>
+        <select value={partidoFilter} onChange={(e) => setPartidoFilter(e.target.value)}>
           <option value="">Todos os partidos</option>
           {partidos.map((p) => (
             <option key={p} value={p}>{p}</option>
           ))}
         </select>
-        <select value={filterUf} onChange={(e) => setFilterUf(e.target.value)}>
-          <option value="">Todos os estados</option>
+        <select value={ufFilter} onChange={(e) => setUfFilter(e.target.value)}>
+          <option value="">Todas as UFs</option>
           {ufs.map((uf) => (
             <option key={uf} value={uf}>{uf}</option>
           ))}
@@ -64,27 +69,24 @@ export function SenadoresPage() {
       </div>
 
       <div className="cards-grid">
-        {filtered.map((sen) => (
-          <article key={sen.codigo} className="parlamentar-card">
-            <img src={sen.urlFoto} alt={sen.nome} className="parlamentar-foto" loading="lazy" />
+        {filtered.map((s) => (
+          <article key={s.codigo} className="parlamentar-card">
+            <img className="parlamentar-foto" src={s.urlFoto} alt={s.nome} loading="lazy" />
             <div className="parlamentar-info">
-              <h3>{sen.nome}</h3>
-              <p className="nome-completo">{sen.nomeCompleto}</p>
+              <h3>{s.nome}</h3>
+              <p className="nome-completo">{s.nomeCompleto}</p>
               <div className="tags">
-                <span className="tag tag-partido">{sen.siglaPartido}</span>
-                <span className="tag tag-uf">{sen.uf}</span>
+                <span className="tag tag-partido">{s.siglaPartido}</span>
+                <span className="tag tag-uf">{s.uf}</span>
               </div>
-              {sen.bloco && <span className="bloco">{sen.bloco}</span>}
-              {sen.email && (
-                <a href={`mailto:${sen.email}`} className="email-link">{sen.email}</a>
-              )}
-              <a href={sen.urlPagina} target="_blank" rel="noreferrer" className="profile-link">
-                Ver perfil no Senado →
+              {s.bloco && <span className="bloco">{s.bloco}</span>}
+              <a className="profile-link" href={s.urlPagina} target="_blank" rel="noreferrer">
+                Ver perfil no Senado
               </a>
             </div>
           </article>
         ))}
       </div>
     </div>
-  );
+  )
 }
